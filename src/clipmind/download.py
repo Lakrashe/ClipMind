@@ -67,9 +67,3 @@ def fetch_video(url):
         data["audio_path"] = str(new_path)
         _save_data(data)
         return new_path
-
-
-
-if __name__ == "__main__":
-    url = "https://www.youtube.com/watch?v=jB7dhzsucMs"
-    print(fetch_video(url))
