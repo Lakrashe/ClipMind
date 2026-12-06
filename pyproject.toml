@@ -1,10 +1,10 @@
 [project]
 name = "clipmind"
 version = "0.1.0"
-description = "Add your description here"
+description = "Local CLI tool that downloads, transcribes and makes online videos searchable."
 readme = "README.md"
 authors = [
-    { name = "Lakrashe", email = "Officialn8704@gmail.com" }
+    { name = "Lakrashe"}
 ]
 requires-python = ">=3.14"
 dependencies = [

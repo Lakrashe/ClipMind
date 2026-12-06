@@ -66,4 +66,4 @@ src/clipmind/
 
 ## Author
 
-Nawfal Lakrakche
+Lakrashe
