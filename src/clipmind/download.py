@@ -35,11 +35,24 @@ def _already_exists(video_id):
         return True
     return False
 
+def _download_audio(url,target_path):
+    ydl_opts = {
+        'format' : 'm4a/bestaudio/best',
+        'outtmpl' : str(target_path / 'audio.%(ext)s'),
+        'postprocessors': [{
+            'key' : 'FFmpegExtractAudio',
+            'preferredcodec': 'm4a',
+        }]
+    }
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        error_code = ydl.download([url])
+    if error_code != 0:
+        raise RuntimeError(f"Error in downlaoding video {url}")
+    return target_path / "audio.m4a"
 
-
-
-"Downloads the metadata of a YouTube video given its URL and returns it as a dictionary."
 if __name__ == "__main__":
-    data = _read_data("https://www.youtube.com/watch?v=ySPD60VySFA")
-    _save_data(data)
+    url = "https://www.youtube.com/watch?v=ySPD60VySFA"
+    data = _read_data(url)
+    target_path = _save_data(data)
     print(_already_exists(data["id"]))
+    _download_audio(url,target_path)
