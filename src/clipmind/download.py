@@ -8,7 +8,10 @@ def _read_data(url):
     #Field interested in having
     METADATA_FIELDS = ["id","title","channel","duration","upload_date","webpage_url","language"]
     FILTERED_DATA = {}
-    ydl_opts = {}
+    ydl_opts = {
+        'quiet' : True,
+        'no_warnings': True,
+    }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         read_info = ydl.extract_info(url, download=False)
         "Sanitize the extracted information to ensure it is in a consistent format."
@@ -26,11 +29,11 @@ def _save_data(data):
     with open(target_path / "metadata.json", "w", encoding="utf-8") as file:
         json.dump(data,file,indent=4,ensure_ascii=False)
 
-    return target_path
+    return target_path 
 
 def _already_exists(video_id):
     data_dir = DATA_DIR
-    path = data_dir / video_id / "metadata.json"
+    path = data_dir / video_id / "audio.m4a"
     if path.is_file():
         return True
     return False
@@ -39,6 +42,8 @@ def _download_audio(url,target_path):
     ydl_opts = {
         'format' : 'm4a/bestaudio/best',
         'outtmpl' : str(target_path / 'audio.%(ext)s'),
+        'quiet' : True,
+        'no_warnings': True,
         'postprocessors': [{
             'key' : 'FFmpegExtractAudio',
             'preferredcodec': 'm4a',
@@ -50,9 +55,21 @@ def _download_audio(url,target_path):
         raise RuntimeError(f"Error in downlaoding video {url}")
     return target_path / "audio.m4a"
 
-if __name__ == "__main__":
-    url = "https://www.youtube.com/watch?v=ySPD60VySFA"
+
+def fetch_video(url):
     data = _read_data(url)
-    target_path = _save_data(data)
-    print(_already_exists(data["id"]))
-    _download_audio(url,target_path)
+    target_path = DATA_DIR / data["id"]
+    if _already_exists(data["id"]):
+        print("Audio already downloaded")
+        return target_path / "audio.m4a"
+    else:
+        new_path = _download_audio(url,target_path)
+        data["audio_path"] = str(new_path)
+        _save_data(data)
+        return new_path
+
+
+
+if __name__ == "__main__":
+    url = "https://www.youtube.com/watch?v=jB7dhzsucMs"
+    print(fetch_video(url))
